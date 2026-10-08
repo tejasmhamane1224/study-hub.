@@ -18,9 +18,8 @@ const aiService = {
 
         // Ordered by response speed and highest live availability
         const modelsToTry = [
-            'gemini-3.5-flash-lite', // Fastest active model (~1.5s), lowest latency, high throughput
-            'gemini-3.6-flash',      // Deep multimodal reasoning
-            'gemini-3.5-flash'       // Reliable fallback
+            'gemini-2.0-flash',      // Very fast
+            'gemini-1.5-flash'       // Reliable fallback
         ];
         let lastError = null;
 

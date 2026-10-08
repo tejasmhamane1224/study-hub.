@@ -32,7 +32,7 @@ exports.askQuestion = async (req, res) => {
         
         let documentText = '';
         if (pdf) {
-            // Increased from 8 chunks to 60 chunks (~90,000 characters) for comprehensive document understanding
+            // Use 60 chunks for comprehensive chapter context
             const chunks = await PdfChunk.find({ pdf: pdf._id }).sort('chunkIndex').limit(60);
             documentText = chunks.map(c => c.textContent).join('\n\n');
         }
@@ -42,7 +42,7 @@ exports.askQuestion = async (req, res) => {
         if (!chat) {
             chat = new Chat({ user: req.user.id, chapter: req.params.chapterId, messages: [] });
         }
-        const recentHistory = chat.messages.slice(-15).map(m => `${m.role === 'user' ? 'Student' : 'AI Tutor'}: ${m.content}`).join('\n\n');
+        const recentHistory = chat.messages.slice(-25).map(m => `${m.role === 'user' ? 'Student' : 'AI Tutor'}: ${m.content}`).join('\n\n');
 
         const prompt = `You are STUDY HUB's expert academic AI Tutor.
 Your mission is to help the student achieve deep conceptual mastery, ace their exams, and understand complex ideas clearly.
@@ -83,7 +83,7 @@ exports.generateQuiz = async (req, res) => {
 
         let documentText = '';
         if (pdf) {
-            // Increased from 15 chunks to 60 chunks to test concepts across the entire chapter
+            // Use 60 chunks for comprehensive chapter context
             const chunks = await PdfChunk.find({ pdf: pdf._id }).sort('chunkIndex').limit(60);
             documentText = chunks.map(c => c.textContent).join('\n\n');
         }
@@ -148,7 +148,7 @@ exports.generalChat = async (req, res) => {
     try {
         const { question } = req.body;
         
-        // Increased context window from 5 to 25 messages for continuous conversational memory
+        // Use a 25 message context window for continuous learning context
         let chat = await Chat.findOne({ user: req.user.id, chapter: { $exists: false } });
         if (!chat) {
             chat = new Chat({ user: req.user.id, messages: [] });

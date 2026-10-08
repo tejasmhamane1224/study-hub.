@@ -141,7 +141,7 @@ const AiAssistant = () => {
             <div className="flex items-center gap-2">
               <h2 className="text-xl font-bold tracking-tight text-white">AI Cognitive Tutor</h2>
               <span className="text-[10px] font-mono px-2 py-0.5 bg-cyan-500/10 text-cyan-400 rounded border border-cyan-500/20 uppercase tracking-widest">
-                Gemini 3.5 Flash
+                Gemini 2.0 Flash
               </span>
             </div>
             <p className="text-xs text-slate-400 font-mono">Quantum context memory // High-Speed Neural Engine</p>

@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { 
   CalendarCheck, Plus, Trash2, CheckCircle2, Circle, 
   Play, Pause, RotateCcw, Clock, Sparkles, Brain, ShieldCheck, Zap
@@ -64,41 +65,59 @@ const Planner = () => {
   }, []);
 
   // Stable drift-free timer countdown
+  const endTimeRef = useRef(null);
+  const isPoppingRef = useRef(false);
+
+  const cleanHistoryTrap = useCallback(() => {
+    if (window.history.state && window.history.state.isFocusTrap) {
+      isPoppingRef.current = true;
+      window.history.back();
+      setTimeout(() => { isPoppingRef.current = false; }, 100);
+    }
+  }, []);
+
   useEffect(() => {
     let interval = null;
     if (isRunning) {
+      if (!endTimeRef.current) {
+        endTimeRef.current = Date.now() + timeLeft * 1000;
+      }
+      
       interval = setInterval(() => {
-        setTimeLeft((prev) => {
-          if (prev <= 1) {
-            playChime();
-            if (timerMode === 'focus') {
-              const nextCount = completedSessions + 1;
-              setCompletedSessions(nextCount);
-              try {
-                localStorage.setItem('pomodoro_completed_sessions', nextCount.toString());
-              } catch {
-                // Ignore storage error
-              }
-              setIsRunning(false);
+        const remaining = Math.max(0, Math.round((endTimeRef.current - Date.now()) / 1000));
+        setTimeLeft(remaining);
+        
+        if (remaining <= 0) {
+          playChime();
+          cleanHistoryTrap();
+          endTimeRef.current = null;
+          
+          if (timerMode === 'focus') {
+            setCompletedSessions(c => {
+              const nextCount = c + 1;
+              try { localStorage.setItem('pomodoro_completed_sessions', nextCount.toString()); } catch {}
               if (nextCount % 4 === 0) {
                 setTimerMode('longBreak');
-                return MODES.longBreak.duration;
+                setTimeLeft(MODES.longBreak.duration);
               } else {
                 setTimerMode('shortBreak');
-                return MODES.shortBreak.duration;
+                setTimeLeft(MODES.shortBreak.duration);
               }
-            } else {
-              setTimerMode('focus');
-              setIsRunning(false);
-              return MODES.focus.duration;
-            }
+              return nextCount;
+            });
+            setIsRunning(false);
+          } else {
+            setTimerMode('focus');
+            setTimeLeft(MODES.focus.duration);
+            setIsRunning(false);
           }
-          return prev - 1;
-        });
+        }
       }, 1000);
+    } else {
+      endTimeRef.current = null;
     }
     return () => clearInterval(interval);
-  }, [isRunning, timerMode, completedSessions, playChime]);
+  }, [isRunning, timerMode, playChime, cleanHistoryTrap]);
 
   // Prevent leaving page during focus session
   useEffect(() => {
@@ -108,25 +127,79 @@ const Planner = () => {
         e.returnValue = 'Focus session in progress. Are you sure you want to leave?';
       }
     };
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+
+    const handlePopState = (e) => {
+      if (isPoppingRef.current) return;
+      if (isRunning && timerMode === 'focus') {
+        if (window.confirm('Focus session in progress. Are you sure you want to leave and break your flow?')) {
+          setIsRunning(false);
+          isPoppingRef.current = true;
+          setTimeout(() => { 
+            window.history.back(); 
+            setTimeout(() => { isPoppingRef.current = false; }, 100);
+          }, 0);
+        } else {
+          window.history.pushState({ isFocusTrap: true }, '', window.location.href);
+        }
+      }
+    };
+
+    const handleKeyDown = (e) => {
+      if (isRunning && timerMode === 'focus' && e.key === 'Tab') {
+        e.preventDefault();
+        const btn = document.getElementById('abandon-session-btn');
+        if (btn) btn.focus();
+      }
+    };
+
+    if (isRunning && timerMode === 'focus') {
+      window.addEventListener('beforeunload', handleBeforeUnload);
+      window.addEventListener('keydown', handleKeyDown);
+      
+      // Trap the back button
+      if (!window.history.state || !window.history.state.isFocusTrap) {
+        window.history.pushState({ isFocusTrap: true }, '', window.location.href);
+      }
+      window.addEventListener('popstate', handlePopState);
+    }
+
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('popstate', handlePopState);
+    };
   }, [isRunning, timerMode]);
 
   const switchMode = (modeKey) => {
+    cleanHistoryTrap();
     setIsRunning(false);
     setTimerMode(modeKey);
     setTimeLeft(MODES[modeKey].duration);
+    endTimeRef.current = null;
   };
 
-  const toggleTimer = () => setIsRunning(!isRunning);
+  const toggleTimer = () => {
+    if (isRunning) {
+      cleanHistoryTrap();
+      setIsRunning(false);
+      endTimeRef.current = null;
+    } else {
+      setIsRunning(true);
+    }
+  };
 
   const resetTimer = () => {
+    cleanHistoryTrap();
     setIsRunning(false);
     setTimeLeft(MODES[timerMode].duration);
+    endTimeRef.current = null;
   };
 
   const addFiveMinutes = () => {
     setTimeLeft((t) => t + 5 * 60);
+    if (isRunning && endTimeRef.current) {
+      endTimeRef.current += 5 * 60 * 1000;
+    }
   };
 
   const formatTime = (seconds) => {
@@ -178,7 +251,7 @@ const Planner = () => {
   return (
     <>
       {/* FULL SCREEN FOCUS BLOCKER */}
-      {isRunning && timerMode === 'focus' && (
+      {isRunning && timerMode === 'focus' && createPortal(
         <div className="fixed inset-0 z-[99999] bg-black/95 backdrop-blur-3xl flex flex-col items-center justify-center overflow-hidden">
           {/* Subtle animated background elements */}
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(52,211,153,0.08)_0,transparent_60%)]" />
@@ -208,6 +281,7 @@ const Planner = () => {
             </p>
 
             <button 
+              id="abandon-session-btn"
               onClick={() => {
                 if(window.confirm('Are you sure you want to abandon this focus session? This will break your flow.')) {
                   toggleTimer();
@@ -218,7 +292,8 @@ const Planner = () => {
               [ ABANDON SESSION ]
             </button>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       <div className="pb-16 max-w-7xl mx-auto">

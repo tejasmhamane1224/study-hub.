@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   GraduationCap, LogIn, UserPlus, Loader, AlertCircle, 
-  Sparkles, ChevronDown, Mail, Lock, User, Eye, EyeOff, ArrowRight 
+  Sparkles, ChevronDown, Mail, Lock, User, Eye, EyeOff, ArrowRight, Shield 
 } from 'lucide-react';
 import { AnimatePresence, motion, useScroll, useTransform, useSpring } from 'framer-motion';
 import Lenis from '@studio-freight/lenis';
@@ -353,6 +353,29 @@ const Login = () => {
               </div>
             )}
 
+            {authMode === 'register' && (
+              <div className="flex items-start gap-2.5 pt-1">
+                <input 
+                  type="checkbox" 
+                  id="login-register-consent" 
+                  required
+                  defaultChecked
+                  className="mt-1 h-3.5 w-3.5 rounded border-white/20 bg-white/5 text-cyan-500 focus:ring-0 cursor-pointer"
+                />
+                <label htmlFor="login-register-consent" className="text-[11px] text-slate-400 leading-tight cursor-pointer">
+                  I accept the{' '}
+                  <a href="/legal" target="_blank" rel="noreferrer" className="text-white hover:underline font-medium">
+                    Terms of Service
+                  </a>{' '}
+                  &{' '}
+                  <a href="/legal" target="_blank" rel="noreferrer" className="text-white hover:underline font-medium">
+                    Privacy Policy
+                  </a>
+                  .
+                </label>
+              </div>
+            )}
+
             <button 
               type="submit" 
               disabled={loading || isEnteringWorkspace}
@@ -374,7 +397,7 @@ const Login = () => {
           </form>
 
           {/* Replay 3D Intro Button */}
-          <div className="mt-6 pt-4 border-t border-white/5 text-center">
+          <div className="mt-6 pt-4 border-t border-white/5 flex items-center justify-between text-center">
             <button
               type="button"
               onClick={() => {
@@ -386,6 +409,16 @@ const Login = () => {
               <Sparkles size={11} className="text-cyan-400" />
               <span>REPLAY 3D INTRO</span>
             </button>
+
+            <a
+              href="/legal"
+              target="_blank"
+              rel="noreferrer"
+              className="text-[10px] font-mono tracking-wider text-slate-500 hover:text-slate-300 uppercase inline-flex items-center gap-1 transition-colors"
+            >
+              <Shield size={11} className="text-cyan-400" />
+              <span>LEGAL & PRIVACY</span>
+            </a>
           </div>
         </motion.div>
       </div>

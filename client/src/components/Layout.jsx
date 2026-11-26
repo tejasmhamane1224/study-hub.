@@ -5,6 +5,7 @@ import { Bell, User, Menu, X, Sparkles } from 'lucide-react';
 import Lenis from '@studio-freight/lenis';
 import Scene3D from './Scene3D';
 import BrunoSimonIntro from './BrunoSimonIntro';
+import Footer from './Footer';
 
 const TopNav = ({ toggleMobileMenu, onReplayIntro }) => {
   const location = useLocation();
@@ -263,6 +264,8 @@ const Layout = () => {
             </motion.div>
           </AnimatePresence>
         </main>
+
+        <Footer />
       </motion.div>
     </div>
   );

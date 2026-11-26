@@ -11,6 +11,7 @@ import Analytics from './pages/Analytics';
 import Planner from './pages/Planner';
 import SubjectsList from './pages/SubjectsList';
 import HowToUse from './pages/HowToUse';
+import Legal from './pages/Legal';
 import CustomCursor from './components/CustomCursor';
 
 import { ToastProvider } from './context/ToastContext';
@@ -31,6 +32,7 @@ function App() {
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/legal" element={<Legal />} />
           
           <Route path="/" element={<ProtectedRoute><Layout /></ProtectedRoute>}>
             <Route index element={<Dashboard />} />

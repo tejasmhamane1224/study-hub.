@@ -259,6 +259,10 @@ const Chapter = () => {
                 {uploading ? <Loader className="animate-spin" size={18} /> : <><Upload size={18} /> Upload PDF</>}
               </button>
 
+              <p className="text-[10px] text-slate-500 font-mono leading-tight text-center">
+                By uploading, you confirm you own or have permission to process this study material under fair use.
+              </p>
+
               {uploadStatus.message && (
                 <div className={`p-3 rounded-xl text-xs font-mono border ${
                   uploadStatus.type === 'success' 

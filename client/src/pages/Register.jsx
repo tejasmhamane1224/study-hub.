@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { 
   GraduationCap, UserPlus, Loader, AlertCircle, 
-  Mail, Lock, User, Eye, EyeOff 
+  Mail, Lock, User, Eye, EyeOff, Shield 
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import api from '../services/api';
@@ -142,6 +142,27 @@ const Register = () => {
             </select>
           </div>
 
+          <div className="flex items-start gap-2.5 pt-1">
+            <input 
+              type="checkbox" 
+              id="legal-consent" 
+              required
+              defaultChecked
+              className="mt-1 h-3.5 w-3.5 rounded border-white/20 bg-white/5 text-cyan-500 focus:ring-0 cursor-pointer"
+            />
+            <label htmlFor="legal-consent" className="text-[11px] text-slate-400 leading-tight cursor-pointer">
+              I agree to the{' '}
+              <Link to="/legal" target="_blank" className="text-white hover:underline font-medium">
+                Terms of Service
+              </Link>{' '}
+              and{' '}
+              <Link to="/legal" target="_blank" className="text-white hover:underline font-medium">
+                Privacy Policy
+              </Link>
+              .
+            </label>
+          </div>
+
           <button 
             type="submit" 
             disabled={loading}
@@ -157,6 +178,15 @@ const Register = () => {
             Sign In
           </Link>
         </p>
+
+        <div className="mt-6 pt-4 border-t border-white/5 text-center">
+          <Link 
+            to="/legal" 
+            className="text-[11px] font-mono text-slate-500 hover:text-slate-300 transition-colors inline-flex items-center gap-1.5"
+          >
+            <Shield size={12} className="text-cyan-400" /> Terms & Privacy Policy
+          </Link>
+        </div>
       </motion.div>
     </div>
   );

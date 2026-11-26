@@ -291,6 +291,11 @@ const AiAssistant = () => {
             <Send size={16} className={asking ? "opacity-40 animate-pulse" : ""} />
           </motion.button>
         </form>
+
+        {/* AI Educational Disclaimer */}
+        <p className="mt-2 text-center text-[11px] font-mono text-slate-500 select-none">
+          Study Hub AI may produce inaccurate information. Always verify crucial formulas and academic requirements with primary course materials.
+        </p>
       </div>
     </div>
   );

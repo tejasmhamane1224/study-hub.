@@ -1,7 +1,9 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
 const connectDB = require('./config/db');
+const { generalLimiter } = require('./middleware/rateLimit');
 
 const app = express();
 
@@ -9,13 +11,16 @@ const app = express();
 connectDB();
 
 // Init Middleware
+app.set('trust proxy', 1);
+app.use(helmet());
 app.use((req, res, next) => {
   console.log(`[REQ] ${req.method} ${req.url}`);
   next();
 });
 app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '100kb' }));
+app.use(express.urlencoded({ extended: true, limit: '100kb' }));
+app.use('/api', generalLimiter);
 
 // Define Routes
 app.use('/api/auth', require('./routes/auth.routes'));
